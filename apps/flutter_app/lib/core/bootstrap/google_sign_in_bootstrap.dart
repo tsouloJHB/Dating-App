@@ -134,13 +134,17 @@ Future<void> _applySignInFromResolvedId() async {
     }
     return;
   }
-  // Android/iOS: initialize without serverClientId (native auth doesn't need it).
-  // Only use serverClientId if you need backend validation of ID tokens.
+  // Android/iOS: pass serverClientId so the plugin can return an ID token
+  // that our backend (Better Auth) can verify.
   try {
     await GoogleSignIn.instance.signOut();
   } catch (_) {}
   try {
-    await GoogleSignIn.instance.initialize();
+    if (id.isNotEmpty) {
+      await GoogleSignIn.instance.initialize(serverClientId: id);
+    } else {
+      await GoogleSignIn.instance.initialize();
+    }
   } catch (_) {
     if (kDebugMode) {
       debugPrint('google_sign_in_bootstrap: GoogleSignIn.initialize() threw (may be OK if already initialized)');
