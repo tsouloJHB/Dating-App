@@ -61,7 +61,7 @@ class PremiumScreen extends ConsumerWidget {
       await refreshAppTier();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Xtra Class Premium unlocked (dev mode)')),
+          const SnackBar(content: Text('Casual Meets Premium unlocked (dev mode)')),
         );
       }
     }
@@ -101,7 +101,7 @@ class PremiumScreen extends ConsumerWidget {
             const AppBrandLogo(size: 30, borderRadius: 9),
             const SizedBox(width: 10),
             Text(
-              'Xtra Class Premium',
+              'Casual Meets Premium',
               style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
             ),
           ],
@@ -144,7 +144,7 @@ class PremiumScreen extends ConsumerWidget {
                         color: Colors.white, size: 38),
                     const SizedBox(height: 14),
                     const Text(
-                      'Unlock Xtra Class Premium',
+                      'Unlock Casual Meets Premium',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 28,
@@ -170,7 +170,7 @@ class PremiumScreen extends ConsumerWidget {
                 textColor: textColor,
                 subColor: subColor,
                 title: 'Current Plan',
-                value: isPremium ? 'Xtra Class Premium Active' : 'Free Tier',
+                value: isPremium ? 'Casual Meets Premium Active' : 'Free Tier',
                 accent: isPremium ? premiumAccent : subColor,
               ),
 
@@ -246,7 +246,7 @@ class PremiumScreen extends ConsumerWidget {
                               ? (priceLabel != null
                                   ? 'Subscribe · $priceLabel'
                                   : 'Subscribe with Google Play')
-                              : 'Unlock Xtra Class Premium (Dev)',
+                              : 'Unlock Casual Meets Premium (Dev)',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -280,7 +280,7 @@ class PremiumScreen extends ConsumerWidget {
                     ),
                   ),
                   child: const Text(
-                    'Xtra Class Premium Active ✓',
+                    'Casual Meets Premium Active ✓',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),
