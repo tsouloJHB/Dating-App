@@ -303,10 +303,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
       print('[Auth] Got account from authenticate: ${account?.email}');
       await _exchangeGoogleAccount(account);
     } on GoogleSignInException catch (e) {
+      print('[Auth] GoogleSignInException code=${e.code} description=${e.description}');
       if (e.code == GoogleSignInExceptionCode.canceled ||
           e.code == GoogleSignInExceptionCode.interrupted ||
           e.code == GoogleSignInExceptionCode.uiUnavailable) {
-        state = state.copyWith(isLoading: false, clearUser: true, isAuthenticated: false);
+        // Show the error so we can debug — remove the silent return
+        state = state.copyWith(
+          isLoading: false,
+          clearUser: true,
+          isAuthenticated: false,
+          error: 'Sign-in failed (${e.code.name}): ${e.description ?? 'no details'}',
+        );
         return;
       }
       state = state.copyWith(
