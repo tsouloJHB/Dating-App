@@ -131,21 +131,17 @@ Future<void> _applySignInFromResolvedId() async {
     }
     return;
   }
-  if (id.isNotEmpty) {
-    try {
-      await GoogleSignIn.instance.signOut();
-    } catch (_) {}
-    try {
-      await GoogleSignIn.instance.initialize(serverClientId: id);
-    } catch (_) {
-      if (kDebugMode) {
-        // "init already called" is OK if id already applied; else cold restart.
-      }
+  // Android/iOS: initialize without serverClientId (native auth doesn't need it).
+  // Only use serverClientId if you need backend validation of ID tokens.
+  try {
+    await GoogleSignIn.instance.signOut();
+  } catch (_) {}
+  try {
+    await GoogleSignIn.instance.initialize();
+  } catch (_) {
+    if (kDebugMode) {
+      debugPrint('google_sign_in_bootstrap: GoogleSignIn.initialize() threw (may be OK if already initialized)');
     }
-  } else {
-    try {
-      await GoogleSignIn.instance.initialize();
-    } catch (_) {}
   }
 }
 

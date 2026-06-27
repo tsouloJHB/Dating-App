@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -258,6 +260,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> signInWithGoogle() async {
+    print('[Auth] signInWithGoogle called');
     state = state.copyWith(
       isLoading: true,
       clearError: true,
@@ -268,6 +271,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
     await rehydrateGoogleWebClientIdAndApplySignIn();
     if (!isGoogleWebClientIdConfigured) {
+      print('[Auth] Missing Google Web Client ID');
       state = state.copyWith(
         isLoading: false,
         clearUser: true,
@@ -276,14 +280,25 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       return;
     }
-    if (!GoogleSignIn.instance.supportsAuthenticate()) {
+    final supportsAuth = GoogleSignIn.instance.supportsAuthenticate();
+    print('[Auth] supportsAuthenticate: $supportsAuth');
+    if (!supportsAuth) {
+      print('[Auth] Using web flow (GIS), waiting for authenticationEvents listener');
       state = state.copyWith(isLoading: false);
       return;
     }
     try {
+      print('[Auth] Calling GoogleSignIn.authenticate()...');
       final account = await GoogleSignIn.instance.authenticate(
         scopeHint: const ['openid', 'email', 'profile'],
+      ).timeout(
+        const Duration(seconds: 30),
+        onTimeout: () {
+          print('[Auth] authenticate() timed out after 30 seconds');
+          throw TimeoutException('Google Sign-In took too long');
+        },
       );
+      print('[Auth] Got account from authenticate: ${account?.email}');
       await _exchangeGoogleAccount(account);
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled ||

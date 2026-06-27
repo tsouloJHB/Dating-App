@@ -9,12 +9,16 @@ import 'auth_provider.dart';
 /// GoogleSignIn.instance.authenticationEvents. Attaches one listener for the
 /// app lifetime (watch from root UI after init).
 final googleSignInWebAuthListenerProvider = Provider<void>((ref) {
-  if (GoogleSignIn.instance.supportsAuthenticate()) return;
+  final supportsAuth = GoogleSignIn.instance.supportsAuthenticate();
+  print('[GoogleSignInWebListener] supportsAuthenticate: $supportsAuth');
+  if (supportsAuth) return;
 
   late final StreamSubscription<GoogleSignInAuthenticationEvent> sub;
   sub = GoogleSignIn.instance.authenticationEvents.listen(
     (event) {
+      print('[GoogleSignInWebListener] Received event: $event');
       if (event is GoogleSignInAuthenticationEventSignIn) {
+        print('[GoogleSignInWebListener] Sign-in event, user: ${event.user?.email}');
         unawaited(
           ref.read(authStateProvider.notifier).completeGoogleSignInWithAccount(
                 event.user,
@@ -23,6 +27,7 @@ final googleSignInWebAuthListenerProvider = Provider<void>((ref) {
       }
     },
     onError: (Object e, StackTrace st) {
+      print('[GoogleSignInWebListener] Error: $e');
       ref.read(authStateProvider.notifier).setGoogleSignInErrorFromPlatform(e);
     },
   );
