@@ -334,7 +334,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> _exchangeGoogleAccount(GoogleSignInAccount account) async {
     try {
-      final idToken = account.authentication.idToken;
+      // authentication is a Future in google_sign_in 7.x — must be awaited.
+      final auth = await account.authentication;
+      final idToken = auth.idToken;
+      print('[Auth] idToken present: ${idToken != null && idToken.isNotEmpty}');
       if (idToken == null || idToken.isEmpty) {
         state = state.copyWith(
           isLoading: false,
@@ -348,14 +351,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
         return;
       }
 
-      String? accessToken;
-      try {
-        final authz = await account.authorizationClient.authorizationForScopes(
-          const ['openid', 'email'],
-        );
-        accessToken = authz?.accessToken;
-      } catch (_) {
-        accessToken = null;
+      String? accessToken = auth.accessToken;
+      if (accessToken == null || accessToken.isEmpty) {
+        try {
+          final authz = await account.authorizationClient.authorizationForScopes(
+            const ['openid', 'email'],
+          );
+          accessToken = authz?.accessToken;
+        } catch (_) {
+          accessToken = null;
+        }
       }
 
       final user = await repository.signInWithGoogle(
