@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/bootstrap/google_sign_in_bootstrap.dart'
     show
+        getGoogleWebClientId,
         isGoogleWebClientIdConfigured,
         missingGoogleClientIdUserMessage,
         rehydrateGoogleWebClientIdAndApplySignIn;
@@ -289,8 +290,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
     try {
       print('[Auth] Calling GoogleSignIn.authenticate()...');
+      // Load web client ID for serverClientId parameter (required on Android)
+      await rehydrateGoogleWebClientIdAndApplySignIn();
       final account = await GoogleSignIn.instance.authenticate(
         scopeHint: const ['openid', 'email', 'profile'],
+        serverClientId: isGoogleWebClientIdConfigured ? getGoogleWebClientId() : null,
       ).timeout(
         const Duration(seconds: 30),
         onTimeout: () {
