@@ -351,16 +351,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
         return;
       }
 
-      String? accessToken = auth.accessToken;
-      if (accessToken == null || accessToken.isEmpty) {
-        try {
-          final authz = await account.authorizationClient.authorizationForScopes(
-            const ['openid', 'email'],
-          );
-          accessToken = authz?.accessToken;
-        } catch (_) {
-          accessToken = null;
-        }
+      String? accessToken;
+      try {
+        final authz = await account.authorizationClient.authorizationForScopes(
+          const ['openid', 'email'],
+        );
+        accessToken = authz?.accessToken;
+      } catch (_) {
+        accessToken = null;
       }
 
       final user = await repository.signInWithGoogle(
