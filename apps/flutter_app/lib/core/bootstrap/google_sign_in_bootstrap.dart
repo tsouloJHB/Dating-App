@@ -10,7 +10,7 @@ String? _lastRehydrationKey;
 /// True after a valid Web OAuth client id is resolved.
 bool get isGoogleWebClientIdConfigured => _googleWebClientId.isNotEmpty;
 
-/// Returns the currently loaded Web OAuth client ID (for serverClientId on Android).
+/// Returns the resolved Web OAuth client ID (empty string if not configured).
 String getGoogleWebClientId() => _googleWebClientId;
 
 /// Normalizes a line from the secrets file (quotes, BOM).

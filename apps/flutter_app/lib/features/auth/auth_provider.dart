@@ -283,44 +283,28 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final supportsAuth = GoogleSignIn.instance.supportsAuthenticate();
     print('[Auth] supportsAuthenticate: $supportsAuth');
     if (!supportsAuth) {
-      print('[Auth] Using web flow (GIS), waiting for authenticationEvents listener');
       state = state.copyWith(isLoading: false);
       return;
     }
     try {
       print('[Auth] Calling GoogleSignIn.authenticate()...');
-      // Ensure serverClientId is passed via initialize() before authenticate().
-      await rehydrateGoogleWebClientIdAndApplySignIn();
       final account = await GoogleSignIn.instance.authenticate(
         scopeHint: const ['openid', 'email', 'profile'],
       ).timeout(
         const Duration(seconds: 30),
         onTimeout: () {
-          print('[Auth] authenticate() timed out after 30 seconds');
           throw TimeoutException('Google Sign-In took too long');
         },
       );
-      print('[Auth] Got account from authenticate: ${account?.email}');
+      print('[Auth] Got account: ${account?.email}');
       await _exchangeGoogleAccount(account);
     } on GoogleSignInException catch (e) {
       print('[Auth] GoogleSignInException code=${e.code} description=${e.description}');
-      if (e.code == GoogleSignInExceptionCode.canceled ||
-          e.code == GoogleSignInExceptionCode.interrupted ||
-          e.code == GoogleSignInExceptionCode.uiUnavailable) {
-        // Show the error so we can debug — remove the silent return
-        state = state.copyWith(
-          isLoading: false,
-          clearUser: true,
-          isAuthenticated: false,
-          error: 'Sign-in failed (${e.code.name}): ${e.description ?? 'no details'}',
-        );
-        return;
-      }
       state = state.copyWith(
         isLoading: false,
         clearUser: true,
         isAuthenticated: false,
-        error: e.description ?? e.toString(),
+        error: 'Sign-in failed (${e.code.name}): ${e.description ?? 'no details'}',
       );
     } on ApiException catch (e) {
       state = state.copyWith(
@@ -330,6 +314,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         error: _friendlyGoogleAuthError(e),
       );
     } catch (e) {
+      print('[Auth] Google sign-in error: $e');
       state = state.copyWith(
         isLoading: false,
         clearUser: true,
@@ -341,8 +326,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> _exchangeGoogleAccount(GoogleSignInAccount account) async {
     try {
-      // authentication is a Future in google_sign_in 7.x — must be awaited.
-      final auth = await account.authentication;
+      final auth = account.authentication;
       final idToken = auth.idToken;
       print('[Auth] idToken present: ${idToken != null && idToken.isNotEmpty}');
       if (idToken == null || idToken.isEmpty) {
