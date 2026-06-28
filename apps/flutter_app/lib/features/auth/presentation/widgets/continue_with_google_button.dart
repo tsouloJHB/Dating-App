@@ -64,31 +64,27 @@ class ContinueWithGoogleButton extends ConsumerWidget {
         SizedBox(
           width: double.infinity,
           height: 52,
-          child: OutlinedButton.icon(
-            onPressed: loading
+          child: GestureDetector(
+            onTap: loading
                 ? null
                 : () => ref.read(authStateProvider.notifier).signInWithGoogle(),
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(color: textColor.withOpacity(0.25)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            icon: loading
-            ? SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              )
-            : Icon(Icons.login_rounded, color: textColor, size: 22),
-            label: Text(
-              'Continue with Google',
-              style: AppTextStyles.bodyRegular(color: textColor, fontSize: 15)
-                  .copyWith(fontWeight: FontWeight.w600),
-            ),
+            child: loading
+                ? Center(
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  )
+                : Image.asset(
+                    'assets/UI_elements/signInButton.png',
+                    width: double.infinity,
+                    height: 52,
+                    fit: BoxFit.fill,
+                  ),
           ),
         ),
         if (!isGoogleWebClientIdConfigured) ...[
