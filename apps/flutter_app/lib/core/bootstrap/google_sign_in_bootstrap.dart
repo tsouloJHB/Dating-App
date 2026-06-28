@@ -134,11 +134,10 @@ Future<void> _applySignInFromResolvedId() async {
     }
     return;
   }
-  // Android/iOS: pass serverClientId so the plugin can return an ID token
+  // Android/iOS: pass serverClientId so the plugin returns an ID token
   // that our backend (Better Auth) can verify.
-  try {
-    await GoogleSignIn.instance.signOut();
-  } catch (_) {}
+  // Do NOT call signOut() here — that clears Credential Manager's authorized
+  // accounts and causes [16] Account reauth failed on the next sign-in attempt.
   try {
     if (id.isNotEmpty) {
       await GoogleSignIn.instance.initialize(serverClientId: id);
