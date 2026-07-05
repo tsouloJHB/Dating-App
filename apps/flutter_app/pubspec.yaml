@@ -2,7 +2,7 @@ name: casualmeets
 description: "CasualMeets - Social Discovery Platform"
 publish_to: 'none'
 
-version: 1.0.4+5
+version: 1.0.4+6
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -72,6 +72,7 @@ flutter:
     - assets/images/
     - assets/branding/app_logo.png
     - assets/secrets/
+    - assets/UI_elements/
 
 # Generates launcher icons for Android, iOS, and Web from the master artwork.
 # Run: dart run flutter_launcher_icons
