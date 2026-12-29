@@ -11,13 +11,35 @@ import { expirePremiumIfNeeded } from "../lib/subscription";
 /** S4 — chat threads, history, and send (with match-gate for FREE tier). */
 export const messages = new Hono();
 
-async function getAuthenticatedUserId(c: Context): Promise<string | null> {
+type AuthenticationResult =
+	| { status: "authenticated"; userId: string }
+	| { status: "unauthenticated" }
+	| { status: "unavailable" };
+
+async function getAuthenticatedUserId(c: Context): Promise<AuthenticationResult> {
 	try {
 		const session = await createAuth().api.getSession({ headers: c.req.raw.headers });
 		const userId = session?.user?.id;
-		return typeof userId === "string" && userId.length > 0 ? userId : null;
-	} catch {
-		return null;
+		if (typeof userId !== "string" || userId.length === 0) {
+			const bearerHeaderPresent =
+				c.req.header("Authorization")?.startsWith("Bearer ") ?? false;
+			const cookieHeaderPresent = c.req.header("Cookie") !== undefined;
+			if (bearerHeaderPresent || cookieHeaderPresent) {
+				console.warn("Message credentials did not resolve to a session", {
+					bearerHeaderPresent,
+					cookieHeaderPresent,
+				});
+			}
+			return { status: "unauthenticated" };
+		}
+		return { status: "authenticated", userId };
+	} catch (error) {
+		console.error("Message session lookup failed", {
+			errorName: error instanceof Error ? error.name : "UnknownError",
+			bearerHeaderPresent: c.req.header("Authorization")?.startsWith("Bearer ") ?? false,
+			cookieHeaderPresent: c.req.header("Cookie") !== undefined,
+		});
+		return { status: "unavailable" };
 	}
 }
 
@@ -25,8 +47,13 @@ async function getAuthenticatedUserId(c: Context): Promise<string | null> {
 // Returns one entry per unique conversation partner, last message snippet +
 // other user's name + avatar URL, sorted by latest activity (cursor = ISO ts).
 messages.get("/threads", async (c) => {
-	const userId = await getAuthenticatedUserId(c);
-	if (!userId) return c.json({ error: "Unauthorized" }, 401);
+	const authentication = await getAuthenticatedUserId(c);
+	if (authentication.status !== "authenticated") {
+		return authentication.status === "unavailable"
+			? c.json({ error: "Authentication service unavailable" }, 503)
+			: c.json({ error: "Unauthorized" }, 401);
+	}
+	const { userId } = authentication;
 
 	const cursor = c.req.query("cursor") ?? null;
 	const limit = Math.min(
@@ -90,8 +117,13 @@ messages.get("/threads", async (c) => {
 // Returns messages oldest-first; cursor = ISO timestamp of the oldest message
 // in the current page (pass it to get earlier messages).
 messages.get("/:threadId", async (c) => {
-	const userId = await getAuthenticatedUserId(c);
-	if (!userId) return c.json({ error: "Unauthorized" }, 401);
+	const authentication = await getAuthenticatedUserId(c);
+	if (authentication.status !== "authenticated") {
+		return authentication.status === "unavailable"
+			? c.json({ error: "Authentication service unavailable" }, 503)
+			: c.json({ error: "Unauthorized" }, 401);
+	}
+	const { userId } = authentication;
 
 	const { threadId } = c.req.param();
 	const cursor = c.req.query("cursor") ?? null;
@@ -146,8 +178,13 @@ const sendSchema = z.object({ content: z.string().min(1).max(10000) });
 const recipientIdSchema = z.string().trim().min(1).max(128);
 
 messages.post("/:threadId", async (c) => {
-	const userId = await getAuthenticatedUserId(c);
-	if (!userId) return c.json({ error: "Unauthorized" }, 401);
+	const authentication = await getAuthenticatedUserId(c);
+	if (authentication.status !== "authenticated") {
+		return authentication.status === "unavailable"
+			? c.json({ error: "Authentication service unavailable" }, 503)
+			: c.json({ error: "Unauthorized" }, 401);
+	}
+	const { userId } = authentication;
 
 	const parsedRecipient = recipientIdSchema.safeParse(c.req.param("threadId"));
 	if (!parsedRecipient.success) {

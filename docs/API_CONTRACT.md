@@ -125,6 +125,7 @@
 | `POST` | `/api/account/onboarding/complete` | **400** if user has zero `media` rows (min one photo). |
 | `PATCH` | `/api/account/hide` | Sets `profile.is_active = false`. |
 | `DELETE` | `/api/account` | Deletes auth `user` (cascades). |
+| `POST` | `/api/account/admin/delete-by-email` | **Local testing only.** Permanently deletes account matching `{ "email": "..." }`; no auth token. Disabled unless `ENABLE_TEST_ACCOUNT_DELETE=true` and `BETTER_AUTH_URL` is localhost. Never enable in pre-production/production. |
 
 `/api/account/profile` now includes verification fields:
 

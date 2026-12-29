@@ -1,13 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/notification_settings_provider.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../domain/models/profile_model.dart';
+import '../../../domain/models/subscription_model.dart';
 import '../../auth/auth_provider.dart';
+import '../../premium/premium_provider.dart';
 import '../profile_provider.dart';
+
+String _planLabel(SubscriptionTier tier) {
+  switch (tier) {
+    case SubscriptionTier.gold:
+      return 'Gold';
+    case SubscriptionTier.platinum:
+      return 'Platinum';
+    case SubscriptionTier.free:
+      return 'Free';
+  }
+}
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -202,6 +216,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final profileAsync = ref.watch(userProfileProvider);
     final themeMode = ref.watch(themeProvider);
     final notificationSettings = ref.watch(notificationSettingsProvider);
+    final subscriptionAsync = ref.watch(subscriptionProvider);
+    final planLabel = subscriptionAsync.maybeWhen(
+      data: (s) => _planLabel(s.tier),
+      orElse: () => '…',
+    );
 
     return Scaffold(
       backgroundColor: bg,
@@ -556,6 +575,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Column(
                   children: [
                     _AccountTile(
+                      icon: Icons.workspace_premium_outlined,
+                      label: 'Plan',
+                      trailing: planLabel,
+                      textColor: textColor,
+                      iconColor: subColor,
+                      onTap: () => context.push('/premium'),
+                    ),
+                    Divider(color: subColor.withOpacity(0.12), height: 1),
+                    _AccountTile(
                       icon: Icons.logout,
                       label: 'Log out',
                       textColor: textColor,
@@ -714,6 +742,7 @@ class _AccountTile extends StatelessWidget {
     required this.textColor,
     required this.iconColor,
     required this.onTap,
+    this.trailing,
   });
 
   final IconData icon;
@@ -721,6 +750,7 @@ class _AccountTile extends StatelessWidget {
   final Color textColor;
   final Color iconColor;
   final VoidCallback onTap;
+  final String? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -740,6 +770,10 @@ class _AccountTile extends StatelessWidget {
                       fontSize: 15,
                       fontWeight: FontWeight.w500)),
             ),
+            if (trailing != null)
+              Text(trailing!,
+                  style: TextStyle(color: iconColor, fontSize: 14)),
+            const SizedBox(width: 4),
             Icon(Icons.chevron_right,
                 color: iconColor.withOpacity(0.5), size: 20),
           ],

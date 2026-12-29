@@ -55,11 +55,12 @@ class PremiumState {
     Subscription? subscription,
     bool? isLoading,
     String? error,
+    bool clearError = false,
   }) {
     return PremiumState(
       subscription: subscription ?? this.subscription,
       isLoading: isLoading ?? this.isLoading,
-      error: error ?? this.error,
+      error: clearError ? null : (error ?? this.error),
     );
   }
 
@@ -80,7 +81,7 @@ class PremiumNotifier extends StateNotifier<PremiumState> {
   PremiumNotifier(this.repository) : super(PremiumState());
 
   Future<void> loadSubscription() async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, clearError: true);
     try {
       final subscription = await repository.getSubscriptionStatus();
       state = state.copyWith(
@@ -99,7 +100,7 @@ class PremiumNotifier extends StateNotifier<PremiumState> {
     String googlePlaySubscriptionId, {
     String platform = 'dev',
   }) async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, clearError: true);
     try {
       final subscription = await repository.createSubscription(
         googlePlaySubscriptionId,
@@ -108,11 +109,12 @@ class PremiumNotifier extends StateNotifier<PremiumState> {
       state = state.copyWith(subscription: subscription, isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
+      rethrow;
     }
   }
 
   Future<void> cancelSubscription() async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, clearError: true);
     try {
       final subscription = await repository.cancelSubscription();
       state = state.copyWith(

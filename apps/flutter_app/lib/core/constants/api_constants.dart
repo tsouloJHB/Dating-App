@@ -63,6 +63,17 @@ class ApiConstants {
     if (fromEnv.isNotEmpty) return fromEnv;
     return _environmentDefaultBaseUrl();
   }
+
+  /// Origin trusted by Better Auth for native requests.
+  ///
+  /// Android emulator and physical-device API URLs can differ from the
+  /// backend's canonical local origin, so development auth uses localhost.
+  static String get authOrigin {
+    if (environment == 'development') {
+      return Uri.parse(_developmentBaseUrl).origin;
+    }
+    return Uri.parse(baseUrl).origin;
+  }
   
   // Auth Endpoints
   static const String authSignUp = '/api/auth/sign-up/email';

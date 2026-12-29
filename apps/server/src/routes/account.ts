@@ -28,6 +28,10 @@ const userPatchSchema = z.object({
 	image: z.union([z.string().url(), z.literal("")]).optional(),
 });
 
+const adminDeleteByEmailSchema = z.object({
+	email: z.string().trim().email().max(320),
+});
+
 function normalizeGenderValue(value: string | undefined) {
 	if (!value) return value;
 	const normalized = value.trim().toLowerCase();
@@ -405,6 +409,51 @@ account.delete("/", async (c) => {
 
 	const db = createDb();
 	await db.delete(user).where(eq(user.id, userId));
+
+	return c.json({ ok: true as const });
+});
+
+account.post("/admin/delete-by-email", async (c) => {
+	const bindings = c.env as {
+		ENABLE_TEST_ACCOUNT_DELETE?: string;
+		BETTER_AUTH_URL?: string;
+	};
+	const authUrl = bindings.BETTER_AUTH_URL;
+	let isLocalAuthServer = false;
+	if (authUrl) {
+		try {
+			const hostname = new URL(authUrl).hostname;
+			isLocalAuthServer =
+				hostname === "localhost" ||
+				hostname === "127.0.0.1" ||
+				hostname === "::1";
+		} catch {
+			isLocalAuthServer = false;
+		}
+	}
+	if (bindings.ENABLE_TEST_ACCOUNT_DELETE !== "true" || !isLocalAuthServer) {
+		return c.json({ error: "Test account deletion is disabled" }, 404);
+	}
+
+	const body = await c.req.json().catch(() => null);
+	const parsed = adminDeleteByEmailSchema.safeParse(body);
+	if (!parsed.success) {
+		return c.json(
+			{ error: "Invalid email", details: parsed.error.flatten() },
+			400,
+		);
+	}
+
+	const email = parsed.data.email.toLowerCase();
+	const db = createDb();
+	const deletedUsers = await db
+		.delete(user)
+		.where(sql`lower(${user.email}) = ${email}`)
+		.returning({ id: user.id });
+
+	if (deletedUsers.length === 0) {
+		return c.json({ error: "Account not found" }, 404);
+	}
 
 	return c.json({ ok: true as const });
 });

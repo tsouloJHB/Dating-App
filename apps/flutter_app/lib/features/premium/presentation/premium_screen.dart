@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../../shared/widgets/app_widgets.dart';
 import '../../../domain/models/subscription_model.dart';
+import '../../../shared/widgets/app_widgets.dart';
 import '../../auth/auth_provider.dart';
 import '../google_play_billing_service.dart';
 import '../premium_provider.dart';
@@ -55,14 +55,24 @@ class PremiumScreen extends ConsumerWidget {
     // ── Action: dev / non-Android unlock for testing ──────────────────────
     Future<void> buyDevPremium() async {
       final token = 'dev-token-${DateTime.now().millisecondsSinceEpoch}';
-      await ref
-          .read(premiumStateProvider.notifier)
-          .createSubscription(token, platform: 'dev');
-      await refreshAppTier();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Casual Meets Premium unlocked (dev mode)')),
-        );
+      try {
+        await ref
+            .read(premiumStateProvider.notifier)
+            .createSubscription(token, platform: 'dev');
+        await refreshAppTier();
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Casual Meets Premium unlocked (dev mode)'),
+            ),
+          );
+        }
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not activate Premium: $error')),
+          );
+        }
       }
     }
 
@@ -132,7 +142,10 @@ class PremiumScreen extends ConsumerWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(28),
                   gradient: LinearGradient(
-                    colors: [premiumAccent.withOpacity(0.95), primary.withOpacity(0.95)],
+                    colors: [
+                      premiumAccent.withOpacity(0.95),
+                      primary.withOpacity(0.95)
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -330,7 +343,8 @@ class PremiumScreen extends ConsumerWidget {
                   ),
                   child: Text(
                     errorMsg,
-                    style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+                    style:
+                        const TextStyle(color: Colors.redAccent, fontSize: 13),
                   ),
                 ),
               ],
@@ -352,14 +366,23 @@ class PremiumScreen extends ConsumerWidget {
     );
   }
 
-  String _formatDate(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')} '
+  String _formatDate(DateTime d) => '${d.day.toString().padLeft(2, '0')} '
       '${_months[d.month - 1]} '
       '${d.year}';
 
   static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 }
 

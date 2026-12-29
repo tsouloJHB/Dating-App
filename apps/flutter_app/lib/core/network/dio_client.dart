@@ -1,7 +1,7 @@
-import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
-import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:cookie_jar/cookie_jar.dart';
+import 'package:dio/dio.dart';
+import 'package:dio_cookie_manager/dio_cookie_manager.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,12 +32,13 @@ class DioClient {
     _dio.options.connectTimeout = HttpConfig.connectionTimeout;
     _dio.options.receiveTimeout = HttpConfig.receiveTimeout;
     _dio.options.contentType = 'application/json';
-    
+
     // Setup cookie jar for session management (Better Auth uses httpOnly session cookies)
     // This replaces manual Bearer token handling - cookies are automatically managed
     final appDocDir = await getApplicationDocumentsDirectory();
-    final cookieJar = PersistCookieJar(storage: FileStorage('${appDocDir.path}/cookies'));
-    
+    final cookieJar =
+        PersistCookieJar(storage: FileStorage('${appDocDir.path}/cookies'));
+
     _dio.interceptors
       ..clear()
       ..add(MobileOriginInterceptor())
@@ -46,7 +47,8 @@ class DioClient {
       ..add(ErrorInterceptor());
 
     if (kDebugMode) {
-      debugPrint('[DioClient] ✓ Initialized with session cookie management (Better Auth compatible)');
+      debugPrint(
+          '[DioClient] ✓ Initialized with session cookie management (Better Auth compatible)');
     }
 
     return _dio;
@@ -68,7 +70,9 @@ class BearerTokenInterceptor extends Interceptor {
         '[BearerTokenInterceptor] ${options.method} ${options.path} token=${token == null ? 'missing' : 'present(${token.length})'}',
       );
     }
-    if (token != null && token.isNotEmpty && options.headers['Authorization'] == null) {
+    if (token != null &&
+        token.isNotEmpty &&
+        options.headers['Authorization'] == null) {
       options.headers['Authorization'] = 'Bearer $token';
       if (kDebugMode) {
         debugPrint('[BearerTokenInterceptor] Authorization header attached');
@@ -81,10 +85,8 @@ class BearerTokenInterceptor extends Interceptor {
 class MobileOriginInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    // Better Auth expects an Origin on certain auth routes.
-    // dart:io clients (Flutter mobile) usually omit it, so set a stable value.
     if (!kIsWeb && options.headers['Origin'] == null) {
-      options.headers['Origin'] = ApiConstants.baseUrl;
+      options.headers['Origin'] = ApiConstants.authOrigin;
     }
     handler.next(options);
   }
@@ -103,7 +105,8 @@ class ErrorInterceptor extends Interceptor {
     // Only propagate session-expired signal for explicit session probe failures.
     if (err.response?.statusCode == 401) {
       if (kDebugMode) {
-        debugPrint('[ErrorInterceptor] 401 Unauthorized on ${err.requestOptions.path}');
+        debugPrint(
+            '[ErrorInterceptor] 401 Unauthorized on ${err.requestOptions.path}');
       }
       if (path.contains('/api/auth/get-session')) {
         AuthSessionBridge.instance.notifySessionExpired();

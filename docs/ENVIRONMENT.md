@@ -23,6 +23,12 @@ If your app uses Google social sign-in (`POST /api/auth/sign-in/social` with `pr
 | `GOOGLE_CLIENT_ID` | OAuth client ID used by Better Auth Google provider. |
 | `GOOGLE_CLIENT_SECRET` | OAuth client secret used by Better Auth Google provider. |
 
+## Optional administrative account deletion
+
+The test-only endpoint `POST /api/account/admin/delete-by-email` is disabled by default. To enable it locally, set `ENABLE_TEST_ACCOUNT_DELETE=true` in `apps/server/.dev.vars`; it also requires `BETTER_AUTH_URL` to use `localhost`, `127.0.0.1`, or `::1`. It has no authorization token, so only enable it against a disposable local/test database. Never enable it in pre-production or production.
+
+Send `{ "email": "user@example.com" }` as JSON. The endpoint is rate-limited and permanently deletes the matching user plus related records configured to cascade from that user. It returns `404` when disabled or when no account matches.
+
 **Session cookies (Better Auth):** In `packages/auth`, cookie defaults follow **`BETTER_AUTH_URL`**: **`https://`** uses `SameSite=None` and `Secure=true` (cross-site browser flows). **`http://`** (typical local Wrangler) uses `SameSite=Lax` and `Secure=false` so browsers accept cookies. Flutter/native clients should still prefer the **bearer** token (`set-auth-token` / `Authorization`).
 
 **Optional — list thumbnails:** Set Worker var **`MEDIA_LIST_THUMB_WIDTH`** (e.g. `200`) to emit **`photoThumbUrls`** on profile payloads via Cloudflare **Image Resizing** (`/cdn-cgi/image/...`). Requires resizing enabled on your zone; see `apps/server/wrangler.toml` comment. Alchemy binds an empty default string so the key always exists.

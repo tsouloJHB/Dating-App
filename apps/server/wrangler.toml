@@ -33,10 +33,9 @@ bucket_name = "justhookups-media"
 # Optional: list thumbnails via Cloudflare Image Resizing (same zone; enable in dashboard)
 # MEDIA_LIST_THUMB_WIDTH = "200"
 
-# Optional: Google Sign-In (Better Auth `socialProviders.google`). Use the same
-# Web client ID as Flutter `--dart-define=GOOGLE_WEB_CLIENT_ID=...`.
-# GOOGLE_CLIENT_ID = ""
-# Set secret: wrangler secret put GOOGLE_CLIENT_SECRET
+# Google Sign-In (Better Auth `socialProviders.google`) is configured per-environment
+# above under [env.preprod.vars]. Use the same Web client ID as Flutter
+# `--dart-define=GOOGLE_WEB_CLIENT_ID=...`.
 
 # Google Play Subscriptions (set via `wrangler secret put …` or Alchemy):
 #   GOOGLE_PLAY_SERVICE_ACCOUNT_JSON  – contents of the service-account key JSON

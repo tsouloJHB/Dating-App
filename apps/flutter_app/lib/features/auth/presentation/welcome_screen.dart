@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../auth_provider.dart';
-import 'widgets/continue_with_google_button.dart';
 
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
@@ -13,10 +12,13 @@ class WelcomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark; // for Google error + hint styling
+    final isDark = Theme.of(context).brightness ==
+        Brightness.dark; // for Google error + hint styling
     final bg = isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final textColor = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final textColor =
+        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final surfaceColor =
+        isDark ? AppColors.darkSurface : AppColors.lightSurface;
 
     return Scaffold(
       backgroundColor: bg,
@@ -36,7 +38,8 @@ class WelcomeScreen extends ConsumerWidget {
                     const SizedBox(height: 22),
                     Text(
                       'CasualMeets',
-                      style: AppTextStyles.headerBold(color: textColor, fontSize: 34),
+                      style: AppTextStyles.headerBold(
+                          color: textColor, fontSize: 34),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -65,7 +68,8 @@ class WelcomeScreen extends ConsumerWidget {
                   children: [
                     Text(
                       'Meet people near you',
-                      style: AppTextStyles.headerSemiBold(color: textColor, fontSize: 18),
+                      style: AppTextStyles.headerSemiBold(
+                          color: textColor, fontSize: 18),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -102,34 +106,38 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                   child: Text(
                     'Sign In',
-                    style: AppTextStyles.bodyRegular(color: textColor, fontSize: 16)
+                    style: AppTextStyles.bodyRegular(
+                            color: textColor, fontSize: 16)
                         .copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
 
-              const SizedBox(height: 12),
-
-              ContinueWithGoogleButton(textColor: textColor),
-
               if (authState.error != null) ...[
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: (isDark ? AppColors.darkPrimaryAction : AppColors.lightPrimaryAction)
+                    color: (isDark
+                            ? AppColors.darkPrimaryAction
+                            : AppColors.lightPrimaryAction)
                         .withOpacity(0.12),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: (isDark ? AppColors.darkPrimaryAction : AppColors.lightPrimaryAction)
+                      color: (isDark
+                              ? AppColors.darkPrimaryAction
+                              : AppColors.lightPrimaryAction)
                           .withOpacity(0.35),
                     ),
                   ),
                   child: Text(
                     authState.error!,
                     style: AppTextStyles.bodyRegular(
-                      color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.lightTextPrimary,
                       fontSize: 12,
                     ),
                   ),

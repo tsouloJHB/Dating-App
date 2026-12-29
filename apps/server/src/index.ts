@@ -147,6 +147,7 @@ app.use("/api/matches", expensiveRateLimit);
 app.use("/api/messages/*", expensiveRateLimit);
 app.use("/api/media/upload", expensiveRateLimit);
 app.use("/api/billing/*", expensiveRateLimit);
+app.use("/api/account/admin/*", authRateLimit);
 
 app.on(["POST", "GET"], "/api/auth/*", async (c) => {
 	const res = await createAuth().handler(c.req.raw);

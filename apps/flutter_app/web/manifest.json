@@ -1,11 +1,11 @@
 {
-    "name": "JustHookups",
-    "short_name": "JustHookups",
+    "name": "CasualMeets",
+    "short_name": "CasualMeets",
     "start_url": "./",
     "display": "standalone",
     "background_color": "#FFFFFF",
     "theme_color": "#FFFFFF",
-    "description": "JustHookups - Premium Social Discovery Platform",
+    "description": "CasualMeets - Premium Social Discovery Platform",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
