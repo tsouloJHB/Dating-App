@@ -48,30 +48,36 @@ function normalizePreferenceValue(value: string | undefined) {
 }
 
 async function getAuthenticatedUserId(c: Context): Promise<string | null> {
-	const bearerHeaderPresent =
-		c.req.header("Authorization")?.startsWith("Bearer ") ?? false;
+	const authorization = c.req.header("Authorization");
+	const bearerHeaderPresent = authorization?.startsWith("Bearer ") ?? false;
 	const cookieHeaderPresent = c.req.header("Cookie") !== undefined;
+	const requestPath = new URL(c.req.url).pathname;
 
 	try {
 		const session = await createAuth().api.getSession({
 			headers: c.req.raw.headers,
 		});
 		const userId = session?.user?.id;
-		if (typeof userId === "string" && userId.length > 0) {
+		const authenticated =
+			typeof userId === "string" && userId.length > 0;
+		console.info("Account session check", {
+			path: requestPath,
+			method: c.req.method,
+			authorizationPresent: authorization !== undefined,
+			bearerHeaderPresent,
+			cookieHeaderPresent,
+			sessionResolved: authenticated,
+		});
+		if (authenticated) {
 			return userId;
-		}
-		if (bearerHeaderPresent || cookieHeaderPresent) {
-			console.warn("Account credentials did not resolve to a session", {
-				path: new URL(c.req.url).pathname,
-				bearerHeaderPresent,
-				cookieHeaderPresent,
-			});
 		}
 		return null;
 	} catch (error) {
 		console.error("Account session lookup failed", {
-			path: new URL(c.req.url).pathname,
+			path: requestPath,
+			method: c.req.method,
 			errorName: error instanceof Error ? error.name : "UnknownError",
+			authorizationPresent: authorization !== undefined,
 			bearerHeaderPresent,
 			cookieHeaderPresent,
 		});
