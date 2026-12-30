@@ -23,6 +23,11 @@
         return value;
     }
 
+    // The worker the Flutter production build calls (see ApiConstants._productionBaseUrl).
+    // Keep the name and URL together: Better Auth rejects requests when they do not match.
+    const WORKER_NAME = "justhookups-server-dev";
+    const WORKER_URL = `https://${WORKER_NAME}.thabangsoulo.workers.dev`;
+
     // Lowercase the application token here to guarantee valid lowercase resource naming cascades
     const app = await alchemy("justhookups");
 
@@ -35,7 +40,7 @@
     export const server = await Worker("server", {
         cwd: "../../apps/server",
         entrypoint: "src/index.ts",
-        name: "dating-site-api",
+        name: WORKER_NAME,
         url: true,
         adopt: true,
         compatibility: "node",
@@ -43,7 +48,7 @@
             DATABASE_URL: requireEnv("DATABASE_URL"),
             CORS_ORIGIN: requireEnv("CORS_ORIGIN"),
             BETTER_AUTH_SECRET: requireEnv("BETTER_AUTH_SECRET"),
-            BETTER_AUTH_URL: requireEnv("BETTER_AUTH_URL"),
+            BETTER_AUTH_URL: WORKER_URL,
             
             // Optional by default: when unset, Google social auth is disabled.
             GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "",
