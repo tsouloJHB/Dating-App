@@ -54,8 +54,12 @@ async function getAuthenticatedUserId(c: Context): Promise<string | null> {
 	const requestPath = new URL(c.req.url).pathname;
 
 	try {
+		const sessionHeaders = new Headers(c.req.raw.headers);
+		if (bearerHeaderPresent) {
+			sessionHeaders.delete("Cookie");
+		}
 		const session = await createAuth().api.getSession({
-			headers: c.req.raw.headers,
+			headers: sessionHeaders,
 		});
 		const userId = session?.user?.id;
 		const authenticated =
