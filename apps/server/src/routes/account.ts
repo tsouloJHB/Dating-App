@@ -48,11 +48,33 @@ function normalizePreferenceValue(value: string | undefined) {
 }
 
 async function getAuthenticatedUserId(c: Context): Promise<string | null> {
+	const bearerHeaderPresent =
+		c.req.header("Authorization")?.startsWith("Bearer ") ?? false;
+	const cookieHeaderPresent = c.req.header("Cookie") !== undefined;
+
 	try {
-		const session = await createAuth().api.getSession({ headers: c.req.raw.headers });
+		const session = await createAuth().api.getSession({
+			headers: c.req.raw.headers,
+		});
 		const userId = session?.user?.id;
-		return typeof userId === "string" && userId.length > 0 ? userId : null;
-	} catch {
+		if (typeof userId === "string" && userId.length > 0) {
+			return userId;
+		}
+		if (bearerHeaderPresent || cookieHeaderPresent) {
+			console.warn("Account credentials did not resolve to a session", {
+				path: new URL(c.req.url).pathname,
+				bearerHeaderPresent,
+				cookieHeaderPresent,
+			});
+		}
+		return null;
+	} catch (error) {
+		console.error("Account session lookup failed", {
+			path: new URL(c.req.url).pathname,
+			errorName: error instanceof Error ? error.name : "UnknownError",
+			bearerHeaderPresent,
+			cookieHeaderPresent,
+		});
 		return null;
 	}
 }
