@@ -287,7 +287,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           ),
           SafeArea(
             top: false,
-            minimum: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            minimum: const EdgeInsets.fromLTRB(10, 0, 10, 16),
             child: Row(
               children: [
                 IconButton(

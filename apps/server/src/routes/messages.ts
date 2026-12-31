@@ -221,7 +221,20 @@ messages.post("/:threadId", async (c) => {
 		const matchResult = await db.execute(
 			sql`SELECT 1 FROM matches WHERE user_1 = ${u1} AND user_2 = ${u2} LIMIT 1`,
 		);
-		if (matchResult.rows.length === 0) {
+		const hasMatch = matchResult.rows.length > 0;
+
+		// A FREE user can't *initiate* contact without a match, but they can
+		// always reply once the other side has messaged them first (this is
+		// how a PREMIUM user's "message first" perk is meant to work).
+		let wasContactedFirst = false;
+		if (!hasMatch) {
+			const priorMessageResult = await db.execute(
+				sql`SELECT 1 FROM messages WHERE sender_id = ${recipientId} AND recipient_id = ${userId} LIMIT 1`,
+			);
+			wasContactedFirst = priorMessageResult.rows.length > 0;
+		}
+
+		if (!hasMatch && !wasContactedFirst) {
 			return c.json(
 				{ error: "A match is required to send messages on the free tier" },
 				403,

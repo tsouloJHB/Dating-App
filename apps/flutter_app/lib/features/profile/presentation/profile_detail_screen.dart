@@ -329,7 +329,12 @@ class _ProfileDetailScreenState extends ConsumerState<ProfileDetailScreen> {
               // ── Details chips ──
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    20,
+                    20,
+                    32 + MediaQuery.of(context).padding.bottom,
+                  ),
                   child: Wrap(
                     spacing: 10,
                     runSpacing: 10,
