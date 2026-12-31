@@ -240,13 +240,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              m.content,
-                              style: TextStyle(
-                                color: mine ? Colors.white : textColor,
-                                fontSize: 14,
+                            if (!_isImageUrl(m.content))
+                              Text(
+                                m.content,
+                                style: TextStyle(
+                                  color: mine ? Colors.white : textColor,
+                                  fontSize: 14,
+                                ),
                               ),
-                            ),
                             if (_isImageUrl(m.content)) ...[
                               const SizedBox(height: 8),
                               ClipRRect(
