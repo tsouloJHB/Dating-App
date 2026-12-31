@@ -58,7 +58,7 @@ class DiscoverState {
 
   DiscoverState({
     this.profiles = const [],
-    this.isLoading = false,
+    this.isLoading = true,
     this.isLoadingMore = false,
     this.error,
     this.seenProfileIds = const [],
