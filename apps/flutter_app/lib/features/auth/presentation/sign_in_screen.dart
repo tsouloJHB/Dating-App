@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../auth_provider.dart';
-import 'widgets/continue_with_google_button.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -203,10 +202,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     isLoading: authState.isLoading,
                     onPressed: _submit,
                   ),
-
-                  const SizedBox(height: 16),
-
-                  ContinueWithGoogleButton(textColor: textColor),
 
                   const SizedBox(height: 28),
 
