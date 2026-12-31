@@ -439,6 +439,25 @@ account.delete("/", async (c) => {
 		return c.json({ error: "Unauthorized" }, 401);
 	}
 
+	// Purge the user's actual files from R2 first -- deleting the `user`
+	// row cascades the DB rows (media included), but it never touches
+	// the objects sitting in the bucket, so without this step a
+	// "deleted" account's photos/videos would be orphaned forever.
+	const bucket = (c.env as { MEDIA_BUCKET?: R2Bucket }).MEDIA_BUCKET;
+	if (bucket) {
+		let cursor: string | undefined;
+		do {
+			const listed: R2Objects = await bucket.list({
+				prefix: `${userId}/`,
+				cursor,
+			});
+			if (listed.objects.length > 0) {
+				await Promise.all(listed.objects.map((o) => bucket.delete(o.key)));
+			}
+			cursor = listed.truncated ? listed.cursor : undefined;
+		} while (cursor);
+	}
+
 	const db = createDb();
 	await db.delete(user).where(eq(user.id, userId));
 

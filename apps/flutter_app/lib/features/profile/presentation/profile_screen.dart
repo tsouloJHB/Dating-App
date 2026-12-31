@@ -137,12 +137,94 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       title: 'Delete account?',
       body:
           'This is permanent. All your photos, matches, and messages will be deleted and cannot be recovered.',
-      confirmLabel: 'Delete',
+      confirmLabel: 'Continue',
       destructive: true,
     );
     if (!confirmed) return;
-    await ref.read(profileStateProvider.notifier).deleteAccount();
+
+    final typedConfirm = await _confirmByTyping();
+    if (!typedConfirm) return;
+
+    try {
+      await ref.read(profileStateProvider.notifier).deleteAccount();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not delete your account: $e'),
+            duration: const Duration(seconds: 6),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return;
+    }
     if (mounted) await _logout();
+  }
+
+  /// Extra guard rail on top of [_confirm]: the user must type DELETE
+  /// exactly before the irreversible, data-purging request is sent.
+  Future<bool> _confirmByTyping() async {
+    final controller = TextEditingController();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final textColor = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final canConfirm = controller.text.trim() == 'DELETE';
+          return AlertDialog(
+            backgroundColor: surfaceColor,
+            title: Text(
+              'Type DELETE to confirm',
+              style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'This cannot be undone. Type DELETE below to permanently delete your account.',
+                  style: TextStyle(color: textColor.withOpacity(0.75)),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  style: TextStyle(color: textColor),
+                  decoration: const InputDecoration(
+                    hintText: 'DELETE',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (_) => setDialogState(() {}),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(color: textColor.withOpacity(0.6)),
+                ),
+              ),
+              TextButton(
+                onPressed: canConfirm ? () => Navigator.of(ctx).pop(true) : null,
+                child: const Text(
+                  'Delete forever',
+                  style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    controller.dispose();
+    return result ?? false;
   }
 
   Future<bool> _confirm({
