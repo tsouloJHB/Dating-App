@@ -61,6 +61,13 @@ export const profile = pgTable(
 			.notNull()
 			.default(sql`'{}'::text[]`),
 		isActive: boolean("is_active").default(true).notNull(),
+		/**
+		 * Defaults to the profile row's creation time, so a brand-new signup
+		 * ranks as if they were just active. Touched (set to now()) whenever
+		 * the user opens/uses the app (see GET /api/account/profile). Drives
+		 * the Browse grid's "newly joined or recently active" ordering.
+		 */
+		lastActiveAt: timestamp("last_active_at").defaultNow().notNull(),
 		verificationStatus: verificationStatusEnum("verification_status")
 			.default("UNVERIFIED")
 			.notNull(),
@@ -73,6 +80,7 @@ export const profile = pgTable(
 	(t) => [
 		index("profile_is_active_idx").on(t.isActive),
 		index("profile_country_idx").on(t.country),
+		index("profile_last_active_idx").on(t.lastActiveAt),
 	],
 );
 

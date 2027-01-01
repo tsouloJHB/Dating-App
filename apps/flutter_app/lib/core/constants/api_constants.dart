@@ -5,7 +5,8 @@ class ApiConstants {
   static const String _preprodBaseUrl =
       'https://dating-site-api.thabangsoulo.workers.dev';
   /// Production default when not in debug (and no override).
-  static const String _productionBaseUrl = 'https://api.justhookups.dev';
+  static const String _productionBaseUrl =
+      'https://justhookups-server-dev.thabangsoulo.workers.dev';
 
   /// Optional environment marker for logs and environment-default routing.
   ///
@@ -84,6 +85,7 @@ class ApiConstants {
   
   // Discovery Endpoints
   static const String discoverProfiles = '/api/discover';
+  static const String browseProfiles = '/api/browse';
   
   // Interactions Endpoints
   static const String interactions = '/api/interactions';

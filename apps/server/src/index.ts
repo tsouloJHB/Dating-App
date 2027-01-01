@@ -7,6 +7,7 @@ import { HTTPException } from "hono/http-exception";
 
 import { account } from "./routes/account";
 import { billing } from "./routes/billing";
+import { browse } from "./routes/browse";
 import { discover } from "./routes/discover";
 import { inbox } from "./routes/inbox";
 import { interactions } from "./routes/interactions";
@@ -142,6 +143,7 @@ app.use("/api/auth/*", async (c, next) => {
 	await authRateLimit(c, next);
 });
 app.use("/api/discover", expensiveRateLimit);
+app.use("/api/browse", expensiveRateLimit);
 app.use("/api/inbox/*", expensiveRateLimit);
 app.use("/api/matches", expensiveRateLimit);
 app.use("/api/messages/*", expensiveRateLimit);
@@ -159,6 +161,7 @@ app.get("/", (c) => {
 });
 
 app.route("/api/discover", discover);
+app.route("/api/browse", browse);
 app.route("/api/interactions", interactions);
 app.route("/api/matches", matches);
 app.route("/api/messages", messages);

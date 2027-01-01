@@ -14,6 +14,7 @@ import 'features/auth/presentation/welcome_screen.dart';
 import 'features/auth/presentation/sign_in_screen.dart';
 import 'features/auth/presentation/sign_up_screen.dart';
 import 'features/discover/presentation/discover_screen.dart';
+import 'features/browse/presentation/browse_screen.dart';
 import 'features/activity/presentation/activity_screen.dart';
 import 'features/chat/presentation/chat_screen.dart';
 import 'features/chat/presentation/conversation_screen.dart';
@@ -247,6 +248,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   final _screens = const [
     DiscoverScreen(),
+    BrowseScreen(),
     ActivityScreen(),
     ChatScreen(),
     ProfileScreen(),
@@ -415,6 +417,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             icon: Icon(Icons.local_fire_department_outlined),
             activeIcon: Icon(Icons.local_fire_department),
             label: 'Discover',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.grid_view_outlined),
+            activeIcon: Icon(Icons.grid_view),
+            label: 'Browse',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.inbox_outlined),

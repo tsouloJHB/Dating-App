@@ -181,6 +181,13 @@ account.get("/profile", async (c) => {
 
 	await db.insert(profile).values({ userId }).onConflictDoNothing();
 
+	// This endpoint is hit on every app open, so it's the cheapest reliable
+	// place to record "last active" for the Browse grid's ordering.
+	await db
+		.update(profile)
+		.set({ lastActiveAt: new Date() })
+		.where(eq(profile.userId, userId));
+
 	const profileRow = await readProfileRow(db, userId);
 
 	return c.json(
