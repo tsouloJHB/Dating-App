@@ -11,6 +11,7 @@ import '../../../domain/models/subscription_model.dart';
 import '../../auth/auth_provider.dart';
 import '../../premium/premium_provider.dart';
 import '../profile_provider.dart';
+import '../../discover/discover_provider.dart';
 
 String _planLabel(SubscriptionTier tier) {
   switch (tier) {
@@ -84,6 +85,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       preferredGender: _preferredGender,
     );
     await ref.read(profileStateProvider.notifier).updateProfile(updated);
+
+    // Discover is kept alive in the bottom nav's IndexedStack, so without
+    // this it would silently keep using whatever age range/distance it
+    // last fetched with until the app restarts. Push the new filters in
+    // and refetch right away so Discover reflects the change immediately.
+    final discoverNotifier = ref.read(discoverStateProvider.notifier);
+    discoverNotifier.updateFilters(
+      distanceKm: updated.discoveryRadius,
+      minAge: updated.minAgeRange,
+      maxAge: updated.maxAgeRange,
+    );
+    final discoverState = ref.read(discoverStateProvider);
+    final actorUserId = ref.read(authStateProvider).user?.id ?? '';
+    await discoverNotifier.fetchProfiles(
+      actorUserId: actorUserId,
+      latitude: discoverState.latitude,
+      longitude: discoverState.longitude,
+      distanceKm: updated.discoveryRadius,
+      minAge: updated.minAgeRange,
+      maxAge: updated.maxAgeRange,
+    );
+
     if (mounted) {
       setState(() {
         _savingSettings = false;
