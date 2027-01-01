@@ -11,6 +11,7 @@ import {
 
 import { LIST_PAGE_SIZE } from "../constants";
 import { buildPhotoPayload, getListThumbWidth } from "../lib/photo-payload";
+import { firePushToUser } from "../lib/push";
 import { resolveViewerPremium } from "../lib/subscription";
 
 async function getAuthenticatedUserId(c: Context): Promise<string | null> {
@@ -92,6 +93,38 @@ interactions.post("/", async (c) => {
 					.onConflictDoNothing();
 
 				matchCreated = true;
+			}
+		}
+
+		if (type === "LIKE") {
+			if (matchCreated) {
+				const namesResult = await db.execute(sql`
+					SELECT id, name FROM "user" WHERE id IN (${userId}, ${targetId})
+				`);
+				const names = new Map(
+					(namesResult.rows as Array<{ id: string; name: string }>).map((r) => [
+						r.id,
+						r.name,
+					]),
+				);
+				const actorName = names.get(userId) || "Someone";
+				const targetName = names.get(targetId) || "Someone";
+				firePushToUser(c, db, targetId, {
+					title: "It's a match!",
+					body: `You and ${actorName} liked each other.`,
+					data: { type: "match", userId },
+				});
+				firePushToUser(c, db, userId, {
+					title: "It's a match!",
+					body: `You and ${targetName} liked each other.`,
+					data: { type: "match", userId: targetId },
+				});
+			} else {
+				firePushToUser(c, db, targetId, {
+					title: "New like",
+					body: "Someone liked you!",
+					data: { type: "like" },
+				});
 			}
 		}
 

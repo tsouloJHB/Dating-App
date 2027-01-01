@@ -64,6 +64,13 @@
       "when": 1798792150102,
       "tag": "0008_add_last_active_to_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798820048483,
+      "tag": "0009_add_push_tokens",
+      "breakpoints": true
     }
   ]
 }

@@ -121,6 +121,7 @@ class ApiConstants {
   static const String accountOnboardingComplete = '/api/account/onboarding/complete';
   static const String accountHide = '/api/account/hide';
   static const String accountDelete = '/api/account';
+  static const String accountPushToken = '/api/account/push-token';
 
   // Users (public profiles)
   static String userProfile(String userId) => '/api/users/${Uri.encodeComponent(userId)}';

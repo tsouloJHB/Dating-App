@@ -32,6 +32,11 @@ const adminDeleteByEmailSchema = z.object({
 	email: z.string().trim().email().max(320),
 });
 
+const pushTokenSchema = z.object({
+	token: z.string().trim().min(1).max(4096),
+	platform: z.enum(["android", "ios"]).optional(),
+});
+
 function normalizeGenderValue(value: string | undefined) {
 	if (!value) return value;
 	const normalized = value.trim().toLowerCase();
@@ -436,6 +441,64 @@ account.patch("/hide", async (c) => {
 		.update(profile)
 		.set({ isActive: false })
 		.where(eq(profile.userId, userId));
+
+	return c.json({ ok: true as const });
+});
+
+// ── Push notification device tokens ──────────────────────────────────────────
+// Registered on app start / whenever Firebase rotates the token; looked up by
+// lib/push.ts when sending a push for a new message, match, or like.
+account.post("/push-token", async (c) => {
+	const userId = await getAuthenticatedUserId(c);
+	if (!userId) {
+		return c.json({ error: "Unauthorized" }, 401);
+	}
+
+	const body = await c.req.json().catch(() => ({}));
+	const parsed = pushTokenSchema.safeParse(body);
+	if (!parsed.success) {
+		return c.json(
+			{ error: "Invalid payload", details: parsed.error.flatten() },
+			400,
+		);
+	}
+
+	const db = createDb();
+	const { token, platform } = parsed.data;
+
+	// A token is unique per device, not per user -- if this exact token was
+	// previously registered to someone else (e.g. a shared/reset device,
+	// or the previous account on this phone), re-point it at the current
+	// user instead of erroring on the unique constraint.
+	await db.execute(sql`
+		insert into push_tokens (id, user_id, token, platform, created_at, updated_at)
+		values (${crypto.randomUUID()}, ${userId}, ${token}, ${platform ?? "android"}, now(), now())
+		on conflict (token)
+		do update set user_id = ${userId}, platform = ${platform ?? "android"}, updated_at = now()
+	`);
+
+	return c.json({ ok: true as const });
+});
+
+account.delete("/push-token", async (c) => {
+	const userId = await getAuthenticatedUserId(c);
+	if (!userId) {
+		return c.json({ error: "Unauthorized" }, 401);
+	}
+
+	const body = await c.req.json().catch(() => ({}));
+	const parsed = pushTokenSchema.pick({ token: true }).safeParse(body);
+	if (!parsed.success) {
+		return c.json(
+			{ error: "Invalid payload", details: parsed.error.flatten() },
+			400,
+		);
+	}
+
+	const db = createDb();
+	await db.execute(sql`
+		delete from push_tokens where user_id = ${userId} and token = ${parsed.data.token}
+	`);
 
 	return c.json({ ok: true as const });
 });

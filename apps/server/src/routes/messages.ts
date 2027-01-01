@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createDb } from "@JustHookUps/db";
 
 import { LIST_PAGE_SIZE } from "../constants";
+import { firePushToUser } from "../lib/push";
 import { expirePremiumIfNeeded } from "../lib/subscription";
 
 /** S4 — chat threads, history, and send (with match-gate for FREE tier). */
@@ -249,6 +250,21 @@ messages.post("/:threadId", async (c) => {
 		INSERT INTO messages (id, sender_id, recipient_id, content, "timestamp")
 		VALUES (${msgId}, ${userId}, ${recipientId}, ${parsed.data.content}, now())
 	`);
+
+	const senderResult = await db.execute(
+		sql`SELECT name FROM "user" WHERE id = ${userId}`,
+	);
+	const senderName =
+		((senderResult.rows[0] as Record<string, unknown>)?.name as string) || "Someone";
+	const preview =
+		parsed.data.content.length > 120
+			? `${parsed.data.content.slice(0, 117)}...`
+			: parsed.data.content;
+	firePushToUser(c, db, recipientId, {
+		title: senderName,
+		body: preview,
+		data: { type: "message", threadId: userId },
+	});
 
 	return c.json({
 		ok: true as const,

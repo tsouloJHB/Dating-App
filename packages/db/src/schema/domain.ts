@@ -179,3 +179,20 @@ export const interactionsRelations = relations(interactions, ({ one }) => ({
 	actor: one(user, { fields: [interactions.actorId], references: [user.id] }),
 	target: one(user, { fields: [interactions.targetId], references: [user.id] }),
 }));
+
+/** One row per registered device (FCM token) for push notifications. */
+export const pushTokens = pgTable(
+	"push_tokens",
+	{
+		id: text("id").primaryKey(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		/** Firebase Cloud Messaging registration token for this device. */
+		token: text("token").notNull().unique(),
+		platform: text("platform").default("android").notNull(),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		updatedAt: timestamp("updated_at").defaultNow().notNull(),
+	},
+	(t) => [index("push_tokens_user_idx").on(t.userId)],
+);

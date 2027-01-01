@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -28,12 +29,17 @@ import 'core/bootstrap/url_strategy_stub.dart'
     as url_strategy;
 import 'core/bootstrap/firebase_bootstrap.dart';
 import 'core/bootstrap/google_sign_in_bootstrap.dart';
+import 'core/services/fcm_service.dart';
+import 'core/services/push_notifications_provider.dart';
 import 'features/auth/presentation/google_profile_setup_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ensureFirebaseInitialized();
   await ensureGoogleSignInInitialized();
+  // Must be registered before runApp: FCM invokes this (in a separate
+  // isolate) for pushes that arrive while the app is backgrounded/killed.
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   url_strategy.configureAppUrlStrategy();
   runApp(
     const ProviderScope(
@@ -257,9 +263,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _requestPostLoginPermissionsIfNeeded();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _requestPostLoginPermissionsIfNeeded();
+      await _registerPushTokenIfEnabled();
     });
+  }
+
+  /// Wires FCM (foreground display + token registration) whenever
+  /// notifications are enabled -- whether that was just granted above, or
+  /// was already on from an earlier session (in which case the rationale
+  /// dialog above is skipped entirely, so this is the only place it runs).
+  Future<void> _registerPushTokenIfEnabled() async {
+    try {
+      final enabled = await _notificationService.isEnabled();
+      if (!enabled || !mounted) return;
+
+      final fcmService = ref.read(fcmServiceProvider);
+      fcmService.attachForegroundListener();
+      fcmService.listenForTokenChanges((token) async {
+        try {
+          await ref.read(pushTokenRepositoryProvider).registerToken(token);
+        } catch (_) {
+          // Best-effort: this device just won't receive pushes until the
+          // next successful registration attempt (e.g. next app open).
+        }
+      });
+    } catch (_) {
+      // Firebase Messaging unavailable on this device (e.g. no Play
+      // services) -- local notifications from other app features still
+      // work fine via NotificationService.showNotification.
+    }
   }
 
   Future<void> _requestPostLoginPermissionsIfNeeded() async {

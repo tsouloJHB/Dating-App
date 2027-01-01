@@ -57,6 +57,16 @@
             GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON ?? "",
             GOOGLE_PLAY_PACKAGE_NAME: process.env.GOOGLE_PLAY_PACKAGE_NAME ?? "com.neonebula.Justhookups",
             GOOGLE_PLAY_WEBHOOK_SECRET: process.env.GOOGLE_PLAY_WEBHOOK_SECRET ?? "",
+
+            // Push notifications (Firebase Cloud Messaging, HTTP v1 API).
+            // FIREBASE_SERVICE_ACCOUNT_JSON: contents of a Firebase service-account
+            // key JSON file (Firebase Console -> Project Settings -> Service
+            // Accounts -> Generate new private key) for project
+            // "justhookups-458d7" (the same Firebase project already wired up
+            // for Google Sign-In / google-services.json). When unset, push
+            // sending silently no-ops rather than erroring.
+            FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID ?? "justhookups-458d7",
+            FIREBASE_SERVICE_ACCOUNT_JSON: process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "",
         },
         bindings: {
             MEDIA_BUCKET: mediaBucket,

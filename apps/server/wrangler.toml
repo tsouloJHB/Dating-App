@@ -13,11 +13,13 @@ cwd = "."
 # Add your Flutter web dev origin (see flutter run output); comma-separated OK
 CORS_ORIGIN = "http://localhost:8787"
 BETTER_AUTH_URL = "http://localhost:8787"
+FIREBASE_PROJECT_ID = "justhookups-458d7"
 
 [env.preprod]
 [env.preprod.vars]
 CORS_ORIGIN = "https://dating-site-api.thabangsoulo.workers.dev"
 BETTER_AUTH_URL = "https://dating-site-api.thabangsoulo.workers.dev"
+FIREBASE_PROJECT_ID = "justhookups-458d7"
 
 [env.preprod.r2_buckets]
 binding = "MEDIA_BUCKET"
@@ -25,6 +27,12 @@ bucket_name = "justhookups-media"
 
 # Secrets (set via `wrangler secret put …` or Alchemy):
 # DATABASE_URL, BETTER_AUTH_SECRET
+#
+# Push notifications (Firebase Cloud Messaging, HTTP v1 API):
+#   FIREBASE_SERVICE_ACCOUNT_JSON — contents of a Firebase service-account key
+#   JSON file (Firebase Console → Project Settings → Service Accounts →
+#   Generate new private key), for project "justhookups-458d7". Needs the
+#   "Firebase Cloud Messaging API" enabled in that Google Cloud project.
 
 [[r2_buckets]]
 binding = "MEDIA_BUCKET"
